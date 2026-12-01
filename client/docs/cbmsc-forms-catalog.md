@@ -11,6 +11,7 @@ Invariants:
 - **The app never stores or proxies a form's file.** The browser loads Google's `/preview` page in an iframe and follows a plain link to Google's `/export?format=docx`, so every view and download is the version the CBMSC has at that moment. The server only contacts Google during an admin import, a link edit or a site check.
 - **The Google Doc id is the form's identity.** It is the primary key and does not change when the CBMSC edits the document. The list itself is the only thing that can go stale.
 - **Only active rows reach users.** Admins hide a form with the "Ativo" switch; there is no delete.
+- **Only IN 1 and IN 2 are offered.** The migration `20261201000000_cbmsc_forms_in_1_and_2.sql` hides the rows of every other IN, and the site check drops the forms of other INs (`isTrackedNormative`), so admins are not warned about them. A title outside the "IN n - Anexo X - name" pattern is kept for review. Admins can still turn a hidden form back on with "Ativo".
 - **The site check only warns.** It stores what the site listed and never changes `cbmsc_forms`. An admin applies each change.
 
 ## Surface

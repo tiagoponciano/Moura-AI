@@ -15,7 +15,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline' https://accounts.google.com",
   "img-src 'self' blob: data: https://*.googleusercontent.com",
   "font-src 'self'",
-  `connect-src 'self' https://accounts.google.com ${supabaseUrl}`.trim(),
+  `connect-src 'self' blob: https://accounts.google.com ${supabaseUrl}`.trim(),
   "frame-src https://accounts.google.com https://docs.google.com blob:",
   "object-src 'none'",
   "base-uri 'self'",

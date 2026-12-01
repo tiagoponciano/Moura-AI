@@ -4,6 +4,7 @@ import {
   fetchGoogleDocTitle,
   resolveGoogleDocIds,
 } from "./google";
+import { isTrackedNormative } from "./catalog";
 import { parseFormTitle } from "./title";
 import type { SiteCheck, SiteForm } from "./types";
 
@@ -42,11 +43,10 @@ export async function readCbmscSite(): Promise<SiteCheck> {
 
   const forms: SiteForm[] = [];
   titles.forEach((title, index) => {
-    if (title.status === "fulfilled") {
-      forms.push({
-        googleDocId: docIds[index],
-        ...parseFormTitle(title.value),
-      });
+    if (title.status !== "fulfilled") return;
+    const parsed = parseFormTitle(title.value);
+    if (isTrackedNormative(parsed.normative)) {
+      forms.push({ googleDocId: docIds[index], ...parsed });
     }
   });
   const problems = [...rejected(pdfs), ...rejected(titles)];

@@ -14,7 +14,7 @@ export function compareForms(a: FormKey, b: FormKey): number {
 }
 
 /** The INs the app offers; the site check ignores the forms of every other IN. */
-const TRACKED_NORMATIVES = [1, 2];
+const TRACKED_NORMATIVES = [1, 2, 7, 9, 10, 15, 24, 27, 28];
 
 /** `null` (a title outside the pattern) stays tracked so an admin sees it. */
 export const isTrackedNormative = (normative: number | null) =>

@@ -13,6 +13,13 @@ export function compareForms(a: FormKey, b: FormKey): number {
   );
 }
 
+/** The INs the app offers; the site check ignores the forms of every other IN. */
+const TRACKED_NORMATIVES = [1, 2];
+
+/** `null` (a title outside the pattern) stays tracked so an admin sees it. */
+export const isTrackedNormative = (normative: number | null) =>
+  normative === null || TRACKED_NORMATIVES.includes(normative);
+
 export type NormativeGroup<T> = { normative: number; forms: T[] };
 
 /** Forms grouped by IN, groups and forms in `compareForms` order. */

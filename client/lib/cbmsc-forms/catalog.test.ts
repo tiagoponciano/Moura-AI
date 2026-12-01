@@ -4,6 +4,7 @@ import {
   formLabel,
   fromFormRow,
   groupByNormative,
+  isTrackedNormative,
 } from "./catalog";
 import type { CbmscForm } from "./types";
 
@@ -70,5 +71,20 @@ describe("fromFormRow", () => {
       name: "Formulário para consulta técnica",
       active: false,
     });
+  });
+});
+
+describe("isTrackedNormative", () => {
+  it("tracks only IN 1 and IN 2", () => {
+    expect([1, 2, 7, 24].map(isTrackedNormative)).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it("keeps a title that does not name its IN, so an admin can review it", () => {
+    expect(isTrackedNormative(null)).toBe(true);
   });
 });

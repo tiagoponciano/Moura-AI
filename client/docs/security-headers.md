@@ -31,7 +31,7 @@ CSP directives:
 | `style-src`                 | `'self' 'unsafe-inline' https://accounts.google.com`                                                        | inline `style` attributes (Radix, three.js canvas), Google's sign-in styles                                                                                                                        |
 | `img-src`                   | `'self' blob: data: https://*.googleusercontent.com`                                                        | `next/image`, generated images, Google avatars                                                                                                                                                     |
 | `font-src`                  | `'self'`                                                                                                    | IBM Plex via `next/font` (self-hosted)                                                                                                                                                             |
-| `connect-src`               | `'self' https://accounts.google.com` and the value of `NEXT_PUBLIC_SUPABASE_URL`                            | our API, Google sign-in, Supabase Auth and Storage from the browser                                                                                                                                |
+| `connect-src`               | `'self' blob: https://accounts.google.com` and the value of `NEXT_PUBLIC_SUPABASE_URL`                      | our API, Google sign-in, Supabase Auth and Storage from the browser; `blob:` so "Aprovar e baixar PDF" can read the previewed PDF (`features/documents/lib/approve-pdf.ts`)                        |
 | `frame-src`                 | `https://accounts.google.com https://docs.google.com blob:`                                                 | Google's sign-in iframes; Google Docs preview of CBMSC forms (`client/docs/cbmsc-forms-catalog.md`); `blob:` for the floor plan PDF preview (`features/floor-plans/docs/floor-plan-conversion.md`) |
 | `object-src`                | `'none'`                                                                                                    | —                                                                                                                                                                                                  |
 | `base-uri`, `form-action`   | `'self'`                                                                                                    | —                                                                                                                                                                                                  |
@@ -40,7 +40,7 @@ CSP directives:
 
 ## Rules and behavior
 
-- Without `NEXT_PUBLIC_SUPABASE_URL`, `connect-src` is `'self' https://accounts.google.com`; nothing in the browser talks to Supabase then.
+- Without `NEXT_PUBLIC_SUPABASE_URL`, `connect-src` is `'self' blob: https://accounts.google.com`; nothing in the browser talks to Supabase then.
 - Opening an attachment is a navigation to a Supabase signed URL in a new tab, not a `fetch`, so it needs no CSP source.
 - `pnpm start` locally runs with `NODE_ENV=production`, so `upgrade-insecure-requests` is sent; browsers treat `localhost` as secure, so the app still loads over `http://localhost`.
 

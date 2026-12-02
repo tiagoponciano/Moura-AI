@@ -18,6 +18,7 @@ const PROPOSAL = new Uint8Array(
 const values = proposalValues(
   { name: "Obra 7", data: { owner_name: "Padaria Silva" } },
   {
+    kind: "single-plan",
     planId: "complete-management",
     price: 1500,
     validityDays: 10,

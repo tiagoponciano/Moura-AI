@@ -4,24 +4,26 @@ How a project's commercial proposal is generated. Describes the code as it is no
 
 ## What this is
 
-On the documents page, the "Proposta" tab of the selected project takes a plan, a price and a validity, and downloads Moura's proposal as `.pptx` or PDF. The client, the building and the city come from the project's shared data. No model takes part: the app builds plain values, fills the deck's `{{tags}}` itself (`fillPptx`), and only a PDF goes to an outside service, which converts the filled deck.
+On the documents page, the "Proposta" tab of the selected project takes a template, its price or prices and a validity, and downloads Moura's proposal as `.pptx` or PDF. Two templates exist, chosen with the "Modelo" menu: "Um plano" (one plan, one price) and "Três planos" (Essencial, Regularização Assistida and Gestão Completa side by side, one price each). The client, the building and the city come from the project's shared data. No model takes part: the app builds plain values, fills the deck's `{{tags}}` itself (`fillPptx`), and only a PDF goes to an outside service, which converts the filled deck.
 
 Invariants:
 
 - The route stores nothing: each download generates the deck again from the project's current data. The browser keeps the file in the project's files (`client/features/projects/docs/project-files.md`).
-- The plans and their texts are fixed in the code (`PROPOSAL_PLANS`); the price, the validity and the project data are the only variable parts.
+- The plan and its texts are fixed in the code (`PROPOSAL_PLANS`) and the three plans are written in the three-plan deck's design; the prices, the validity and the project data are the only variable parts.
 - Every tag of the shipped deck has a value in `proposalValues`: a test fails otherwise. A value the deck does not use is fine; that part of the proposal is written in the design.
 
 ## Surface
 
-`POST /api/documents/projects/:id/proposal` with `{ planId, price, validityDays?, format }`.
+`POST /api/documents/projects/:id/proposal` with `{ kind, validityDays?, format }` plus the fields of the kind (`proposalRequestBody`, a union on `kind`).
 
-| Field          | Rule                                                  |
-| -------------- | ----------------------------------------------------- |
-| `planId`       | One of `PROPOSAL_PLANS` (today `complete-management`) |
-| `price`        | Number of reais, greater than 0 and up to 10,000,000  |
-| `validityDays` | Whole number from 1 to 90; defaults to 10             |
-| `format`       | `pptx` or `pdf`                                       |
+| Field          | Rule                                                                      |
+| -------------- | ------------------------------------------------------------------------- |
+| `kind`         | `single-plan` or `three-plans`                                            |
+| `planId`       | `single-plan` only: one of `PROPOSAL_PLANS` (today `complete-management`) |
+| `price`        | `single-plan` only: reais, greater than 0 and up to 10,000,000            |
+| `prices`       | `three-plans` only: `{ essential, assisted, complete }`, each as `price`  |
+| `validityDays` | Whole number from 1 to 90; defaults to 10                                 |
+| `format`       | `pptx` or `pdf`                                                           |
 
 Returns the file as an attachment (`proposta.pptx` or `proposta.pdf`). Errors: 400 invalid id or body, 404 `Project not found` (also for an archived project), 503 when a PDF is asked and `PDF_SERVICE_URL` is missing, 502 when the deck cannot be filled or the PDF service fails.
 
@@ -35,7 +37,7 @@ Returns the file as an attachment (`proposta.pptx` or `proposta.pdf`). Errors: 4
 
 ## Rules and behavior
 
-Values of the deck's tags (`proposalValues`):
+Values of the one-plan deck's tags (`proposalValues`):
 
 | Tag                                              | Taken from                                                                      |
 | ------------------------------------------------ | ------------------------------------------------------------------------------- |
@@ -65,7 +67,7 @@ Everything outside the slides' text (layouts, images, notes) is copied unchanged
 - It does not save the proposal's price or a history of proposals.
 - It does not write the city's state; fill it into the city field if it should appear.
 - Empty project data is not an error: the deck is generated with an empty client or city.
-- Only one plan exists; the other modalities of the deck are not modeled.
+- The three plans, their items and "O mais escolhido!" (always on Regularização Assistida) are written in the three-plan deck's design, not modeled in code.
 - The fixed notes, exclusions and contact are not editable in the screen.
 - Tags in tables, charts or speaker notes are not filled; only text boxes.
 
@@ -88,6 +90,12 @@ The Proposta tab of the admin console sends the deck every proposal is filled fr
 
 The "Proposta" tab has two columns. On the left: the plan, the price and the validity, the cover data read from the project (client, building and city; `ProposalSummary`, edited in "Dados do projeto"), and the buttons. On the right, the preview of the PDF fills the height of the screen (`ProposalPreviewPane`). With PDF output on, "Ver prévia" asks the route for the PDF with what is on screen, made by the same route and the same PDF service as the download, so what is previewed is what is downloaded; the button then reads "Atualizar prévia". "Baixar PDF" reuses the previewed file instead of converting again, unless the plan, price, validity or the project's data changed since: the pane then says the preview is out of date and the download makes a new one (`useProposal`). The preview is one request when asked, not one per keystroke, because each PDF is a conversion on the PDF service. Without PDF output the pane says so and only "Baixar .pptx" exists.
 
-## The deck the app ships
+## The three-plan template
+
+`kind: "three-plans"` fills `public/templates/proposal/three-plans.pptx` (`loadThreePlansTemplate`), which is always the bundled deck: the admin console uploads only the one-plan deck, and `PROPOSAL_TAGS` and the upload check are about that one. Its tags are the cover (`client`, `project_name`, `city_state`, `date`), `price_essential`, `price_assisted`, `price_complete` and `validity_days` (`threePlansValues`); a test fails if the deck uses a tag without a value or the reverse. The plans are in the order the deck shows them, left to right. The form asks for the three prices and refuses to generate until all are filled (`proposalChoice`).
+
+The deck is made from Moura's designed `.pptx` with `node scripts/tag-proposal.mjs "<designed deck>" public/templates/proposal/three-plans.pptx three-plans`. Besides the tags, the script turns the essential plan's description, which the PDF export left as three overlapping text boxes, into one paragraph in one box, and widens its title box, so a PDF converted by LibreOffice does not stack the lines. The design's own typo ("esencial") in the notes is left as Moura wrote it.
+
+## The one-plan deck the app ships
 
 `public/templates/proposal/proposal.pptx` is Moura's designed proposal (logo, photo, background, check-list icons), made from the `.pptx` exported from the PDF Moura sends clients, with `scripts/tag-proposal.mjs` (`node scripts/tag-proposal.mjs "<designed deck>" public/templates/proposal/proposal.pptx`). It tags only what changes between proposals: the four lines of the cover (`client`, `project_name`, `city_state`, `date`), the plan's title and description (`plan_title`, `plan_description`), the `price` and the `validity_days` line of the notes. The plan's items, the exclusions, the other notes and the contacts are written in the design, so `plan_items`, `excluded_items`, `notes` and the three `contact_*` tags are unused by this deck (the values stay in `proposalValues` for a deck that wants them). The cover's four lines are separate paragraphs in a smaller type, so a long client or building name keeps all four on the page. `features/documents/lib/fixtures/list-deck.pptx` is a plain deck that uses every tag and lists, kept for the tests of `fillPptx`.

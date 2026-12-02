@@ -2,7 +2,8 @@
 // exported from the PDF Moura sends clients, with its logo, photo and background.
 // Only the parts that change from one proposal to the next are tagged; the plan's
 // items, the exclusions, the notes and the contacts stay as the design has them.
-// Usage: node scripts/tag-proposal.mjs "<designed deck.pptx>" public/templates/proposal/proposal.pptx
+// Usage: node scripts/tag-proposal.mjs "<designed deck.pptx>" public/templates/proposal/proposal.pptx [single-plan|three-plans]
+// The kind defaults to single-plan; three-plans tags the deck with the three plans side by side.
 // See client/features/documents/docs/commercial-proposal.md.
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -10,7 +11,10 @@ import { DOMParser, XMLSerializer } from "@xmldom/xmldom";
 import PizZip from "pizzip";
 
 const A = "http://schemas.openxmlformats.org/drawingml/2006/main";
-const [, , input, output] = process.argv;
+const [, , input, output, kind = "single-plan"] = process.argv;
+if (kind !== "single-plan" && kind !== "three-plans") {
+  throw new Error(`Unknown kind: ${kind}`);
+}
 const zip = new PizZip(readFileSync(input));
 
 const kids = (el, name) =>
@@ -76,18 +80,69 @@ edit("ppt/slides/slide1.xml", (find) => {
   });
 });
 
-edit("ppt/slides/slide3.xml", (find) => {
-  setText(find("GESTÃO"), "{{plan_title}}");
-  setText(find("Indicado"), "{{plan_description}}");
-  setText(find("R$"), "{{price}}");
-});
+if (kind === "single-plan") {
+  edit("ppt/slides/slide3.xml", (find) => {
+    setText(find("GESTÃO"), "{{plan_title}}");
+    setText(find("Indicado"), "{{plan_description}}");
+    setText(find("R$"), "{{price}}");
+  });
 
-edit("ppt/slides/slide4.xml", (find) => {
-  setText(
-    find("Validade da proposta"),
-    "Validade da proposta: {{validity_days}} dias",
-  );
-});
+  edit("ppt/slides/slide4.xml", (find) => {
+    setText(
+      find("Validade da proposta"),
+      "Validade da proposta: {{validity_days}} dias",
+    );
+  });
+} else {
+  edit("ppt/slides/slide3.xml", (find, doc) => {
+    // The essential plan's description came out of the PDF as three overlapping text boxes
+    // (one per line fragment, indented with margins and tabs) that LibreOffice stacks on top
+    // of each other, and its title box is narrower than the word. Make it one paragraph in
+    // one box, like the other two plans, and widen the title.
+    const shape = (name) =>
+      Array.from(doc.getElementsByTagName("p:sp")).find(
+        (sp) =>
+          sp.getElementsByTagName("p:cNvPr")[0]?.getAttribute("name") === name,
+      );
+    const description = shape("object 55");
+    const [first, ...others] = Array.from(
+      description.getElementsByTagNameNS(A, "p"),
+    );
+    others.forEach((p) => p.parentNode.removeChild(p));
+    first.firstChild.removeAttribute("marL");
+    first.firstChild.setAttribute("algn", "just");
+    for (const tabs of kids(first.firstChild, "tabLst")) {
+      first.firstChild.removeChild(tabs);
+    }
+    setText(
+      first,
+      "Indicado para imóveis com demanda técnica mais objetiva, para clientes que desejam uma contratação mais enxuta e mantêm sob sua responsabilidade parte das etapas complementares do processo.",
+    );
+    for (const name of ["object 53", "object 54"]) {
+      shape(name).parentNode.removeChild(shape(name));
+    }
+    shape("object 52")
+      .getElementsByTagNameNS(A, "ext")[0]
+      .setAttribute("cx", "3000000");
+
+    // The three price boxes, left to right: essential, assisted, complete.
+    const boxes = paragraphsOf(doc).filter((p) => textOf(p) === "R$");
+    if (boxes.length !== 3) {
+      throw new Error(`Expected 3 price boxes, found ${boxes.length}`);
+    }
+    ["essential", "assisted", "complete"].forEach((plan, index) =>
+      setText(boxes[index], `{{price_${plan}}}`),
+    );
+  });
+
+  // The validity ends the notes, in a paragraph that starts mid-sentence.
+  edit("ppt/slides/slide4.xml", (find) => {
+    setText(
+      find("na obra."),
+      "na obra. (exceto vistorias de asbuilt) Validade da proposta: {{validity_days}} dias",
+    );
+  });
+}
 
 writeFileSync(
   output,

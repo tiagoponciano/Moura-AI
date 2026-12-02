@@ -1,9 +1,9 @@
-import type { ProposalRequest } from "./proposal";
+import type { ProposalRequestBody } from "./proposal-request";
 
 /** Asks the server for the proposal and resolves to the file; throws with the server's message. */
 export async function requestProposal(
   projectId: string,
-  request: ProposalRequest,
+  request: ProposalRequestBody,
 ): Promise<Blob> {
   const response = await fetch(
     `/api/documents/projects/${projectId}/proposal`,

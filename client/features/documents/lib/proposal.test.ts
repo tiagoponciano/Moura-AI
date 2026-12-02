@@ -8,6 +8,7 @@ import {
 } from "./proposal";
 
 const request = {
+  kind: "single-plan" as const,
   planId: "complete-management",
   price: 4500,
   validityDays: 10,

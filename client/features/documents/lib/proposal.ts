@@ -42,8 +42,9 @@ const CONTACT = {
   contact_email: "projetos@mourasengenharia.com",
 };
 
-/** Body of `POST /api/documents/projects/:id/proposal`. */
+/** Body of `POST /api/documents/projects/:id/proposal` for the one-plan proposal. */
 export const proposalBody = z.strictObject({
+  kind: z.literal("single-plan"),
   planId: z.enum(PROPOSAL_PLANS.map((plan) => plan.id)),
   /** Price in reais. */
   price: z.number().positive().max(10_000_000),

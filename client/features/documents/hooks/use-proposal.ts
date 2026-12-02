@@ -6,15 +6,15 @@ import { errorMessage } from "@/lib/api/request-json";
 import { nameWithProject } from "@/lib/projects/file-name";
 import { keepProjectFile } from "@/lib/projects/files-client";
 import type { Project } from "@/lib/projects/project";
-import { DEFAULT_VALIDITY_DAYS, type ProposalRequest } from "../lib/proposal";
+import type { ProposalChoice } from "../lib/proposal-choice";
 import { requestProposal } from "../lib/proposal-client";
+import type { ProposalRequestBody } from "../lib/proposal-request";
 
-type Format = ProposalRequest["format"];
-type Choice = { planId: string; reais: number; validity: string };
+type Format = ProposalRequestBody["format"];
 type Preview = { blob: Blob; url: string; made: string };
 
 /** The proposal of a project: downloads in each format, and a PDF preview that a download can reuse while nothing it was made from has changed. */
-export function useProposal(project: Project, choice: Choice) {
+export function useProposal(project: Project, choice: ProposalChoice) {
   const [busy, setBusy] = useState<Format>();
   const [error, setError] = useState<string>();
   const [note, setNote] = useState<string>();
@@ -51,12 +51,7 @@ export function useProposal(project: Project, choice: Choice) {
       const blob =
         action === "download" && format === "pdf" && preview && !stale
           ? preview.blob
-          : await requestProposal(project.id, {
-              planId: choice.planId,
-              price: choice.reais,
-              validityDays: Number(choice.validity) || DEFAULT_VALIDITY_DAYS,
-              format,
-            });
+          : await requestProposal(project.id, { ...choice, format });
       if (action === "preview") {
         setPreview({ blob, url: URL.createObjectURL(blob), made: now });
       } else {

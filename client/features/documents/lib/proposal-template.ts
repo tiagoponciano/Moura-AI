@@ -12,6 +12,7 @@ export const PROPOSAL_TAGS: readonly string[] = Object.keys(
   proposalValues(
     { name: "", data: {} },
     {
+      kind: "single-plan",
       planId: "complete-management",
       price: 1,
       validityDays: 1,

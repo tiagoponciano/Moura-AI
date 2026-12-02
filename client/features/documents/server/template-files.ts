@@ -29,6 +29,10 @@ export async function loadTemplateGuide(
 export const loadBundledProposalTemplate = () =>
   readPublic("templates/proposal/proposal.pptx");
 
+/** Server-only. The three-plan deck. Always the bundled one: admins upload only the one-plan deck. */
+export const loadThreePlansTemplate = () =>
+  readPublic("templates/proposal/three-plans.pptx");
+
 /** The object the admin's deck is kept under in the `proposal-template` bucket. */
 export const PROPOSAL_TEMPLATE_OBJECT = "proposal.pptx";
 

@@ -1,9 +1,12 @@
 import { parseJsonBody } from "@/lib/api/parse-json-body";
 import { requireUser } from "@/lib/auth/require-user";
-import { proposalBody, proposalValues } from "../lib/proposal";
+import {
+  proposalRequestBody,
+  proposalRequestValues,
+} from "../lib/proposal-request";
 import { fillPptx } from "../lib/render-pptx";
 import { convertPptxToPdf, isPdfServiceConfigured } from "./pdf-service";
-import { loadProposalTemplate } from "./template-files";
+import { loadProposalTemplate, loadThreePlansTemplate } from "./template-files";
 import { type ProjectData, projectIdSchema } from "@/lib/projects/project";
 
 const MIME_TYPES = {
@@ -12,10 +15,11 @@ const MIME_TYPES = {
 };
 
 /**
- * `POST /api/documents/projects/:id/proposal` with `{ planId, price, validityDays?, format }`:
+ * `POST /api/documents/projects/:id/proposal` with `{ kind, validityDays?, format }`
+ * and, by kind, `planId` and `price` (`single-plan`) or `prices` (`three-plans`):
  * builds the proposal values from the project's shared data and the choices
- * made, fills the deck and, for a PDF, converts it in the PDF service. No
- * model takes part in this.
+ * made, fills the deck of that kind and, for a PDF, converts it in the PDF
+ * service. No model takes part in this.
  */
 export async function handleProposal(
   req: Request,
@@ -28,7 +32,7 @@ export async function handleProposal(
   if (!id.success) {
     return Response.json({ error: "Invalid project id" }, { status: 400 });
   }
-  const body = await parseJsonBody(req, proposalBody);
+  const body = await parseJsonBody(req, proposalRequestBody);
   if (body.error) return body.error;
   const { format } = body.data;
 
@@ -59,8 +63,10 @@ export async function handleProposal(
   let file: Uint8Array;
   try {
     file = fillPptx(
-      await loadProposalTemplate(session.supabase),
-      proposalValues(
+      body.data.kind === "single-plan"
+        ? await loadProposalTemplate(session.supabase)
+        : await loadThreePlansTemplate(),
+      proposalRequestValues(
         { name: project.name, data: (project.data ?? {}) as ProjectData },
         body.data,
         new Date(),

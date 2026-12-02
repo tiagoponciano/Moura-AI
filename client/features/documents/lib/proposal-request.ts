@@ -5,8 +5,8 @@ import { threePlansBody, threePlansValues } from "./three-plans-proposal";
 
 /** The two proposal templates the app offers. */
 export const PROPOSAL_KINDS = [
-  { id: "single-plan", label: "Um plano" },
-  { id: "three-plans", label: "Três planos" },
+  { id: "single-plan", label: "Proposta" },
+  { id: "three-plans", label: "Orçamento" },
 ] as const;
 
 export type ProposalKind = (typeof PROPOSAL_KINDS)[number]["id"];

@@ -69,7 +69,7 @@ The version is requested once each time a prepared form is selected. `unverified
 
 ### What a mark prints
 
-A field with `mark: true` prints `X` when true and nothing when false, so `( )` becomes `( X )`. Any other boolean prints `Sim` or `Não`. The RPCI (IN 1, Annex C) uses marks for the sixteen cells of its "Exigidos?" table (`field_029` to `field_044`): a required system prints `X` in its cell and a system that is not stays empty. Nothing derives which systems are required; the assistant or the person says so.
+A field with `mark: true` prints `X` when true and nothing when false, so `( )` becomes `( X )`. Any other boolean prints `Sim` or `Não`. The RPCI (IN 1, Annex C) uses marks for the sixteen cells of its "Exigidos?" table (`field_029` to `field_044`): a required system prints `X` in its cell and a system that is not stays empty. The assistant fills fourteen of them from the result of `check_building`, not from memory (`document-filling.md`); the two "Outros" cells are left to the person.
 
 ### Generating a copy
 

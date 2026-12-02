@@ -223,115 +223,131 @@
     },
     {
       "name": "field_029",
-      "type": "string",
-      "label": "Acesso de Viaturas – Exigidos?",
-      "description": "3. Dados da solicitação: Acesso de Viaturas – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Acesso de viaturas",
+      "description": "3. Dados da solicitação: Acesso de viaturas – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     },
     {
       "name": "field_030",
-      "type": "string",
-      "label": "Acesso de Viaturas Brigada de incêndio – Exigidos?",
-      "description": "3. Dados da solicitação: Acesso de Viaturas Brigada de incêndio – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Brigada de incêndio",
+      "description": "3. Dados da solicitação: Brigada de incêndio – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     },
     {
       "name": "field_031",
-      "type": "string",
-      "label": "Materiais acabamento revestimento – Exigidos?",
-      "description": "3. Dados da solicitação: Materiais acabamento revestimento – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Materiais de acabamento e revestimento",
+      "description": "3. Dados da solicitação: Materiais de acabamento e revestimento – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     },
     {
       "name": "field_032",
-      "type": "string",
-      "label": "Materiais acabamento revestimento Alarme e detecção incêndio – Exigidos?",
-      "description": "3. Dados da solicitação: Materiais acabamento revestimento Alarme e detecção incêndio – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Alarme e detecção de incêndio",
+      "description": "3. Dados da solicitação: Alarme e detecção de incêndio – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     },
     {
       "name": "field_033",
-      "type": "string",
-      "label": "Detecção automática de incêndio – Exigidos?",
-      "description": "3. Dados da solicitação: Detecção automática de incêndio – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Detecção automática de incêndio",
+      "description": "3. Dados da solicitação: Detecção automática de incêndio – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     },
     {
       "name": "field_034",
-      "type": "string",
-      "label": "Detecção automática de incêndio Extintores – Exigidos?",
-      "description": "3. Dados da solicitação: Detecção automática de incêndio Extintores – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Extintores",
+      "description": "3. Dados da solicitação: Extintores – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     },
     {
       "name": "field_035",
-      "type": "string",
-      "label": "Gás combustível – Exigidos?",
-      "description": "3. Dados da solicitação: Gás combustível – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Gás combustível",
+      "description": "3. Dados da solicitação: Gás combustível – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     },
     {
       "name": "field_036",
-      "type": "string",
-      "label": "Gás combustível Hidráulico preventivo – Exigidos?",
-      "description": "3. Dados da solicitação: Gás combustível Hidráulico preventivo – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Hidráulico preventivo",
+      "description": "3. Dados da solicitação: Hidráulico preventivo – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     },
     {
       "name": "field_037",
-      "type": "string",
-      "label": "Iluminação de Emergência – Exigidos?",
-      "description": "3. Dados da solicitação: Iluminação de Emergência – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Iluminação de emergência",
+      "description": "3. Dados da solicitação: Iluminação de emergência – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     },
     {
       "name": "field_038",
-      "type": "string",
-      "label": "Iluminação de Emergência Instalações elétricas – Exigidos?",
-      "description": "3. Dados da solicitação: Iluminação de Emergência Instalações elétricas – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Instalações elétricas",
+      "description": "3. Dados da solicitação: Instalações elétricas – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     },
     {
       "name": "field_039",
-      "type": "string",
-      "label": "Plano de emergência – Exigidos?",
-      "description": "3. Dados da solicitação: Plano de emergência – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Plano de emergência",
+      "description": "3. Dados da solicitação: Plano de emergência – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     },
     {
       "name": "field_040",
-      "type": "string",
-      "label": "Plano de emergência Sinalização abandono de local – Exigidos?",
-      "description": "3. Dados da solicitação: Plano de emergência Sinalização abandono de local – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Sinalização de abandono de local",
+      "description": "3. Dados da solicitação: Sinalização de abandono de local – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     },
     {
       "name": "field_041",
-      "type": "string",
-      "label": "Proteção estrutural contra incêndio – Exigidos?",
-      "description": "3. Dados da solicitação: Proteção estrutural contra incêndio – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Proteção estrutural contra incêndio",
+      "description": "3. Dados da solicitação: Proteção estrutural contra incêndio – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     },
     {
       "name": "field_042",
-      "type": "string",
-      "label": "Proteção estrutural contra incêndio Saídas de emergência – Exigidos?",
-      "description": "3. Dados da solicitação: Proteção estrutural contra incêndio Saídas de emergência – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Saídas de emergência",
+      "description": "3. Dados da solicitação: Saídas de emergência – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     },
     {
       "name": "field_043",
-      "type": "string",
-      "label": "Outros – Exigidos?",
-      "description": "3. Dados da solicitação: Outros – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Outros (1)",
+      "description": "3. Dados da solicitação: Outros (1) – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     },
     {
       "name": "field_044",
-      "type": "string",
-      "label": "Outros Outros – Exigidos?",
-      "description": "3. Dados da solicitação: Outros Outros – Exigidos?",
-      "required": false
+      "type": "boolean",
+      "label": "Outros (2)",
+      "description": "3. Dados da solicitação: Outros (2) – Exigido (marca X na tabela)",
+      "required": false,
+      "mark": true
     }
   ]
 }

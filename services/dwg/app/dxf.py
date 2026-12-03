@@ -12,6 +12,9 @@ from .geometry import Plan
 
 LINE_LAYER = "LINHAS"
 TEXT_LAYER = "TEXTO"
+# `dxf2dwg` is single threaded and slow on a plan with tens of thousands of strokes
+# (about 40 s locally for a 32,000-line PPCI sheet, more on a shared Cloud Run CPU).
+DWG_TIMEOUT_SECONDS = 240
 
 
 def to_dxf(plan: Plan) -> bytes:
@@ -51,7 +54,7 @@ def dxf_to_dwg(dxf: bytes) -> bytes:
         result = subprocess.run(
             [program, "-y", "-o", str(target), str(source)],
             capture_output=True,
-            timeout=60,
+            timeout=DWG_TIMEOUT_SECONDS,
         )
         if result.returncode != 0 or not target.exists():
             raise RuntimeError("dxf2dwg failed")

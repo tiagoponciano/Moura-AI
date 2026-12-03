@@ -5,6 +5,7 @@
     "type": "docx",
     "file": "/templates/cbmsc/in-1-anexo-c.docx",
     "schema": "/templates/cbmsc/in-1-anexo-c.schema.json",
+    "guide": "/templates/cbmsc/in-1-anexo-c.guide.json",
     "cbmsc": {
       "normative": 1,
       "annex": "C",

@@ -73,7 +73,7 @@ A guide is a JSON file referenced by the template's `guide` key in `public/templ
 - Derived steps have no `question`; the agent phrases those from the field descriptions.
 - There are no skip conditions in the guide. A follow-up field (`re_number`) sits in the same step as its mark, and the agent leaves it empty when the mark is not chosen.
 - Editing a field by hand moves the current step like any value does, but the chat's instructions only change on the next message.
-- Five forms have a guide: IN 1 Anexo D and H, IN 2 Anexo K and L, and IN 27 Anexo C, the hand-prepared ones. The other 23 use derived steps.
+- Six forms have a guide: IN 1 Anexo C, D and H, IN 2 Anexo K and L, and IN 27 Anexo C. The other 22 use derived steps. The RPCI (IN 1 Anexo C) keeps all sixteen cells of its systems table in the last step, so the assistant asks the norm check's questions together (`document-filling.md`).
 
 ## Gotchas
 

@@ -48,6 +48,16 @@ describe("buildInstructions, norm check", () => {
     );
   });
 
+  it("tells the assistant to fill the system fields from the tool and to ask when a system waits for an answer", () => {
+    const prompt = buildInstructions("x", schema, {}, progress, [
+      "check_building",
+    ]);
+    expect(prompt).toContain("Id do sistema");
+    expect(prompt).toContain("never from memory");
+    expect(prompt).toContain("together in one single message");
+    expect(prompt).toContain("never one at a time");
+  });
+
   it("does not mention the tool when it is not available", () => {
     expect(buildInstructions("x", schema)).not.toContain("check_building");
   });

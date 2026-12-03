@@ -69,7 +69,7 @@ The version is requested once each time a prepared form is selected. `unverified
 
 ### What a mark prints
 
-A field with `mark: true` prints `X` when true and nothing when false, so `( )` becomes `( X )`. Any other boolean prints `Sim` or `Não`. The RPCI (IN 1, Annex C) uses marks for the sixteen cells of its "Exigidos?" table (`field_029` to `field_044`): a required system prints `X` in its cell and a system that is not stays empty. The assistant fills fourteen of them from the result of `check_building`, not from memory (`document-filling.md`); the two "Outros" cells are left to the person.
+A field with `mark: true` prints `X` when true and nothing when false, so `( )` becomes `( X )`. Any other boolean prints `Sim` or `Não`. The RPCI (IN 1, Annex C) uses marks for the sixteen cells of its "Exigidos?" table (`field_029` to `field_044`): a required system prints `X` in its cell and a system that is not stays empty. The paragraph of each cell has no indent and is centered: the Google export left them with a negative indent of 1 cm, which put the `X` outside the cell, clipped out of the PDF. Other forms generated the same way may still have tagged paragraphs with a negative indent (`in-1-anexo-e`, `-f`, `in-2-anexo-j` and a few cells of others); look at the rendered PDF when a filled value does not show. The assistant fills fourteen of them from the result of `check_building`, not from memory (`document-filling.md`); the two "Outros" cells are left to the person.
 
 ### Generating a copy
 

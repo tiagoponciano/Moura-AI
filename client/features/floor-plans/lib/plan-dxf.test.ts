@@ -52,6 +52,18 @@ describe("planToDxf", () => {
     expect(planToDxf(plan)).toContain("40\n0.5\n1\nSALA 01");
   });
 
+  it("stretches a text to its width on the page with the fit alignment", () => {
+    const dxf = planToDxf({
+      ...plan,
+      texts: [{ x: 15, y: 25, height: 3, value: "SALA 01", width: 17 }],
+    });
+    expect(dxf).toContain("1\nSALA 01\n72\n5\n11\n32\n21\n25\n31\n0");
+  });
+
+  it("leaves a text without a width at its insertion point", () => {
+    expect(planToDxf(plan)).not.toContain("72\n5");
+  });
+
   it("writes an empty plan as a valid file with no entities", () => {
     const dxf = planToDxf({ width: 1, height: 1, lines: [], texts: [] });
     expect(entities(dxf, "LINE")).toHaveLength(0);
@@ -80,5 +92,11 @@ describe("scalePlan", () => {
       y2: 2000,
     });
     expect(scaled.texts[0]).toMatchObject({ x: 1500, height: 20 });
+    expect(
+      scalePlan(
+        { ...plan, texts: [{ x: 1, y: 1, height: 1, value: "A", width: 4 }] },
+        100,
+      ).texts[0].width,
+    ).toBe(400);
   });
 });

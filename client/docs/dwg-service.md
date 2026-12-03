@@ -26,10 +26,10 @@ All routes except `/health` need `Authorization: Bearer $DWG_SERVICE_TOKEN`; `40
 
 ## Rules and behavior
 
-1. A PDF is read as vector first (`vector.py`): lines, rectangles, quads and curves (as 6 segments) become lines, text spans become texts, the page is flipped so y goes up. A page with fewer than 20 strokes is not a CAD export and goes to the raster path.
+1. A PDF is read as vector first (`vector.py`): lines, rectangles, quads and curves (as 6 segments) become lines, text spans become texts (invisible text, render mode 3, is left out: CAD exports keep it beside the outlines of the same lettering), the page is flipped so y goes up. A page with fewer than 20 strokes is not a CAD export and goes to the raster path.
 2. The raster path (`raster.py`) renders a PDF at 200 dpi or reads the image (taken as 200 dpi), straightens it when the main strokes are tilted by 0.3° to 10°, improves contrast, removes noise, binarizes, finds straight strokes with a Hough transform and merges those on the same horizontal or vertical axis. Strokes that are neither, are kept as they are.
 3. Warnings (`X-Warnings`): `blurry` (Laplacian variance under 60), `low_contrast` (standard deviation under 25), `low_resolution` (shorter side under 1000 px), `no_lines_found`.
-4. The DXF (R2010, units mm) has layer `LINHAS` for lines and `TEXTO` for texts. Curves of a raster are not traced and raster texts are not read.
+4. The DXF (R2010, units mm) has layer `LINHAS` for lines and `TEXTO` for texts. A horizontal text from a vector PDF is as tall as its capital letters (0.72 of the font size, a CAD text's height) and uses the fit alignment, so it is stretched to the width it has on the page; a rotated text keeps its height and no width. Curves of a raster are not traced and raster texts are not read.
 5. `/crops` takes the bottom-right 38 % × 30 % (title block) and the bottom-left strip 62 % × 12 % (scale bar), each scaled down to at most 800 px.
 
 ## What this does NOT do
@@ -46,6 +46,7 @@ All routes except `/health` need `Authorization: Bearer $DWG_SERVICE_TOKEN`; `40
 - Every wall shows twice in the result → a drawn wall has two parallel edges and both are traced → expected; merging them into one center line is not done.
 - A photo gives few lines → the stroke is thin or faint and the binarization drops it → check `X-Warnings`; a scan at 200 dpi or more works best.
 - `dwg: false` in `/health` → the image has no `dxf2dwg` (an old image, or the LibreDWG stage of the Dockerfile was changed) → rebuild with `docker compose build dwg`; meanwhile use DXF, which AutoCAD and others open.
+- A large vector plan answers 504 for DWG while DXF works → `dxf2dwg` is single threaded and takes about 40 s locally for 32,000 lines (more on Cloud Run) → the chain allows minutes: `dxf2dwg` 240 s (`DWG_TIMEOUT_SECONDS`), Cloud Run `--timeout 300`, the app's `convert` route `maxDuration` 300 and its request 290 s. A lower limit anywhere in the chain brings the 504 back; Vercel's plan has to allow 300 s.
 - The image build takes several minutes → it compiles LibreDWG from its release (Debian 13 has no package with `dxf2dwg`); later builds reuse the cache unless the Dockerfile changes.
 
 ## Setup

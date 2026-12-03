@@ -5,7 +5,7 @@ import numpy as np
 import pymupdf
 
 
-def vector_pdf() -> bytes:
+def vector_pdf(hidden_text: bool = False) -> bytes:
     """A CAD-like page: a 400 x 300 pt room with an inner wall, and a label."""
     doc = pymupdf.open()
     page = doc.new_page(width=595, height=842)
@@ -17,6 +17,8 @@ def vector_pdf() -> bytes:
     shape.finish(width=1)
     shape.commit()
     page.insert_text((120, 80), "SALA 01", fontsize=12)
+    if hidden_text:  # a searchable copy of lettering that is drawn elsewhere as outlines
+        page.insert_text((120, 60), "COPIA OCULTA", fontsize=12, render_mode=3)
     return doc.tobytes()
 
 

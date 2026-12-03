@@ -34,7 +34,7 @@ gcloud run deploy moura-pdf --source services/pdf --region us-central1 \
   --no-allow-unauthenticated --set-env-vars PDF_BASIC_AUTH=false
 
 gcloud run deploy moura-dwg --source services/dwg --region us-central1 \
-  --memory 1Gi --cpu 1 --min-instances 0 --max-instances 2 --timeout 60 \
+  --memory 1Gi --cpu 1 --min-instances 0 --max-instances 2 --timeout 300 \
   --no-allow-unauthenticated --set-env-vars DWG_SERVICE_TOKEN=$DWG_TOKEN
 ```
 

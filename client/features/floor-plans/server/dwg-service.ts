@@ -4,7 +4,9 @@ import {
   isGoogleIdentityConfigured,
 } from "@/lib/google-identity";
 
-const TIMEOUT_MS = 60_000;
+const CROPS_TIMEOUT_MS = 60_000;
+// A DWG of a large plan takes minutes in `dxf2dwg`; this stays under the route's `maxDuration`.
+const CONVERT_TIMEOUT_MS = 290_000;
 
 /** Whether the DWG service is set up; without it no plan can be converted. */
 export const isDwgServiceConfigured = () =>
@@ -42,7 +44,7 @@ export async function convertWithDwgService(
       method: "POST",
       headers: await headers(),
       body: upload(file, name),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(CONVERT_TIMEOUT_MS),
     },
   );
   if (!response.ok) {
@@ -60,7 +62,7 @@ export async function cropsFromDwgService(
     method: "POST",
     headers: await headers(),
     body: upload(file, name),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(CROPS_TIMEOUT_MS),
   });
   if (!response.ok) throw new DwgServiceError(response.status);
   return (await response.json()).crops;

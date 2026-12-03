@@ -1,8 +1,9 @@
 import ezdxf
+import pymupdf
 import pytest
 
 from app.dxf import to_dxf
-from app.geometry import PT_TO_MM
+from app.geometry import CAP_HEIGHT_RATIO, PT_TO_MM
 from app.vector import read_vector_pdf
 
 from .samples import vector_pdf
@@ -24,6 +25,28 @@ def test_the_page_is_flipped_so_y_goes_up():
 def test_the_texts_are_read_with_their_position():
     plan = read_vector_pdf(vector_pdf())
     assert [text.value for text in plan.texts] == ["SALA 01"]
+
+
+def test_invisible_text_is_not_copied_into_the_drawing():
+    plan = read_vector_pdf(vector_pdf(hidden_text=True))
+    assert [text.value for text in plan.texts] == ["SALA 01"]
+
+
+def test_a_text_is_as_wide_and_as_tall_as_on_the_page():
+    plan = read_vector_pdf(vector_pdf())
+    text = plan.texts[0]
+    assert text.height == pytest.approx(12 * CAP_HEIGHT_RATIO * PT_TO_MM)
+    assert text.width == pytest.approx(pymupdf.get_text_length("SALA 01", fontsize=12) * PT_TO_MM, rel=0.02)
+
+
+def test_the_dxf_stretches_a_text_to_its_width_on_the_page():
+    import io
+
+    plan = read_vector_pdf(vector_pdf())
+    doc = ezdxf.read(io.StringIO(to_dxf(plan).decode()))
+    (text,) = [entity for entity in doc.modelspace() if entity.dxftype() == "TEXT"]
+    assert text.dxf.halign == 5  # fit
+    assert text.dxf.align_point.x - text.dxf.insert.x == pytest.approx(plan.texts[0].width)
 
 
 def test_a_page_with_few_strokes_is_not_a_cad_export():

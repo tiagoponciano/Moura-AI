@@ -2,7 +2,7 @@
 
 import pymupdf
 
-from .geometry import PT_TO_MM, Line, Plan, Text
+from .geometry import CAP_HEIGHT_RATIO, PT_TO_MM, Line, Plan, Text
 
 BEZIER_STEPS = 6
 # A page with fewer strokes than this is a scan or a photo inside a PDF.
@@ -64,11 +64,29 @@ def read_vector_pdf(pdf: bytes, page_number: int = 0) -> Plan | None:
         if strokes < MIN_VECTOR_STROKES:
             return None
 
+        # Render mode 3 text is searchable but never painted; CAD exports keep it beside the
+        # outlines of the same lettering, so copying it would draw every label twice.
+        hidden = {
+            (round(span["chars"][0][2][0], 2), round(span["chars"][0][2][1], 2))
+            for span in page.get_texttrace()
+            if span["type"] == 3 and span["chars"]
+        }
         for block in page.get_text("dict")["blocks"]:
             for text_line in block.get("lines", []):
                 for span in text_line["spans"]:
                     value = span["text"].strip()
-                    if value:
+                    origin = (round(span["origin"][0], 2), round(span["origin"][1], 2))
+                    if value and origin not in hidden:
                         x, y = point(*span["origin"])
-                        plan.texts.append(Text(x, y, span["size"] * PT_TO_MM, value))
+                        horizontal = text_line["dir"] == (1.0, 0.0)
+                        width = (span["bbox"][2] - span["bbox"][0]) * PT_TO_MM
+                        plan.texts.append(
+                            Text(
+                                x,
+                                y,
+                                span["size"] * CAP_HEIGHT_RATIO * PT_TO_MM,
+                                value,
+                                width if horizontal else None,
+                            )
+                        )
         return plan

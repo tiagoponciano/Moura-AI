@@ -26,7 +26,7 @@ All routes except `/health` need `Authorization: Bearer $DWG_SERVICE_TOKEN`; `40
 
 ## Rules and behavior
 
-1. A PDF is read as vector first (`vector.py`): lines, rectangles, quads and curves (as 6 segments) become lines, text spans become texts, the page is flipped so y goes up. A page with fewer than 20 strokes is not a CAD export and goes to the raster path.
+1. A PDF is read as vector first (`vector.py`): lines, rectangles, quads and curves (as 6 segments) become lines, text spans become texts (invisible text, render mode 3, is left out: CAD exports keep it beside the outlines of the same lettering), the page is flipped so y goes up. A page with fewer than 20 strokes is not a CAD export and goes to the raster path.
 2. The raster path (`raster.py`) renders a PDF at 200 dpi or reads the image (taken as 200 dpi), straightens it when the main strokes are tilted by 0.3° to 10°, improves contrast, removes noise, binarizes, finds straight strokes with a Hough transform and merges those on the same horizontal or vertical axis. Strokes that are neither, are kept as they are.
 3. Warnings (`X-Warnings`): `blurry` (Laplacian variance under 60), `low_contrast` (standard deviation under 25), `low_resolution` (shorter side under 1000 px), `no_lines_found`.
 4. The DXF (R2010, units mm) has layer `LINHAS` for lines and `TEXTO` for texts. Curves of a raster are not traced and raster texts are not read.

@@ -2,7 +2,7 @@
 
 import pymupdf
 
-from .geometry import PT_TO_MM, Line, Plan, Text
+from .geometry import CAP_HEIGHT_RATIO, PT_TO_MM, Line, Plan, Text
 
 BEZIER_STEPS = 6
 # A page with fewer strokes than this is a scan or a photo inside a PDF.
@@ -78,5 +78,15 @@ def read_vector_pdf(pdf: bytes, page_number: int = 0) -> Plan | None:
                     origin = (round(span["origin"][0], 2), round(span["origin"][1], 2))
                     if value and origin not in hidden:
                         x, y = point(*span["origin"])
-                        plan.texts.append(Text(x, y, span["size"] * PT_TO_MM, value))
+                        horizontal = text_line["dir"] == (1.0, 0.0)
+                        width = (span["bbox"][2] - span["bbox"][0]) * PT_TO_MM
+                        plan.texts.append(
+                            Text(
+                                x,
+                                y,
+                                span["size"] * CAP_HEIGHT_RATIO * PT_TO_MM,
+                                value,
+                                width if horizontal else None,
+                            )
+                        )
         return plan

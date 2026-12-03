@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path
 
 import ezdxf
+from ezdxf.enums import TextEntityAlignment
 
 from .geometry import Plan
 
@@ -27,11 +28,16 @@ def to_dxf(plan: Plan) -> bytes:
     for line in plan.lines:
         space.add_line((line.x1, line.y1), (line.x2, line.y2), dxfattribs={"layer": LINE_LAYER})
     for text in plan.texts:
-        space.add_text(
+        entity = space.add_text(
             text.value,
             height=max(text.height, 0.5),
             dxfattribs={"layer": TEXT_LAYER, "insert": (text.x, text.y)},
         )
+        if text.width:
+            # Fit keeps the height and stretches the letters between the two points.
+            entity.set_placement(
+                (text.x, text.y), (text.x + text.width, text.y), align=TextEntityAlignment.FIT
+            )
     stream = io.StringIO()
     doc.write(stream)
     return stream.getvalue().encode("utf-8")

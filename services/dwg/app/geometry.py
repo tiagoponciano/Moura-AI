@@ -3,6 +3,8 @@
 from dataclasses import dataclass, field
 
 PT_TO_MM = 25.4 / 72
+# A CAD text's height is its capital letters' height, about this share of a font's size.
+CAP_HEIGHT_RATIO = 0.72
 
 
 @dataclass(frozen=True)
@@ -19,6 +21,8 @@ class Text:
     y: float
     height: float
     value: str
+    # The width the lettering takes on the page, when it is horizontal; the DXF stretches the text to it.
+    width: float | None = None
 
 
 @dataclass
@@ -40,7 +44,13 @@ def scaled(plan: Plan, factor: float) -> Plan:
             for l in plan.lines
         ],
         texts=[
-            Text(t.x * factor, t.y * factor, t.height * factor, t.value)
+            Text(
+                t.x * factor,
+                t.y * factor,
+                t.height * factor,
+                t.value,
+                None if t.width is None else t.width * factor,
+            )
             for t in plan.texts
         ],
         warnings=list(plan.warnings),

@@ -54,7 +54,8 @@ describe("buildInstructions, norm check", () => {
     ]);
     expect(prompt).toContain("Id do sistema");
     expect(prompt).toContain("never from memory");
-    expect(prompt).toContain("`needs_info` do not mark anything: ask the user");
+    expect(prompt).toContain("together in one single message");
+    expect(prompt).toContain("never one at a time");
   });
 
   it("does not mention the tool when it is not available", () => {

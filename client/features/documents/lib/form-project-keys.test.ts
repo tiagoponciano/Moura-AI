@@ -25,3 +25,10 @@ describe("the forms that ask for the building's height, capacity, area and store
     expect(keyOf("in-15-anexo-c", "field_020")).toBeUndefined();
   });
 });
+
+describe("the RPCI numbers", () => {
+  it("fills the property's number from the project, not the report's number at the top", () => {
+    expect(keyOf("in-1-anexo-c", "field_016")).toBe("property_number");
+    expect(keyOf("in-1-anexo-c", "field_001")).toBeUndefined();
+  });
+});

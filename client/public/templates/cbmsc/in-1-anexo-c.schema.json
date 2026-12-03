@@ -3,10 +3,9 @@
     {
       "name": "field_001",
       "type": "string",
-      "label": "Nº",
-      "description": "Nº",
-      "required": false,
-      "projectKey": "property_number"
+      "label": "Nº do relatório",
+      "description": "Número do Relatório Preventivo Contra Incêndio, no cabeçalho do formulário",
+      "required": false
     },
     {
       "name": "field_002",
@@ -125,7 +124,8 @@
       "type": "string",
       "label": "Nº",
       "description": "2. Descrição do imóvel: Nº:",
-      "required": false
+      "required": false,
+      "projectKey": "property_number"
     },
     {
       "name": "field_017",

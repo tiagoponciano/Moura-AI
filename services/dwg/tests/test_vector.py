@@ -26,6 +26,11 @@ def test_the_texts_are_read_with_their_position():
     assert [text.value for text in plan.texts] == ["SALA 01"]
 
 
+def test_invisible_text_is_not_copied_into_the_drawing():
+    plan = read_vector_pdf(vector_pdf(hidden_text=True))
+    assert [text.value for text in plan.texts] == ["SALA 01"]
+
+
 def test_a_page_with_few_strokes_is_not_a_cad_export():
     import pymupdf
 

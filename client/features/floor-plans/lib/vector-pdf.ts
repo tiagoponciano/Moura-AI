@@ -5,6 +5,19 @@ const BEZIER_STEPS = 6;
 /** A page with fewer strokes than this is a scan or a photo inside a PDF. */
 const MIN_VECTOR_STROKES = 20;
 
+const INVISIBLE_TEXT = 3;
+
+/** The text of a show-text operator's glyphs, trimmed as the text items are. */
+const glyphText = (args: unknown): string =>
+  (args as unknown[][])[0]
+    .map((glyph) =>
+      typeof glyph === "object" && glyph !== null
+        ? String((glyph as { unicode?: string }).unicode ?? "")
+        : "",
+    )
+    .join("")
+    .trim();
+
 /** pdf.js path commands, `DrawOPS` in its source. */
 const MOVE_TO = 0;
 const LINE_TO = 1;
@@ -108,6 +121,12 @@ export async function readVectorPdf(
   pdf: Uint8Array,
 ): Promise<Plan | undefined> {
   const { OPS } = await getResolvedPDFJS();
+  const SHOW_TEXT_OPS = new Set<number>([
+    OPS.showText,
+    OPS.showSpacedText,
+    OPS.nextLineShowText,
+    OPS.nextLineSetSpacingShowText,
+  ]);
   const document = await getDocumentProxy(pdf.slice());
   try {
     const page = await document.getPage(1);
@@ -125,13 +144,25 @@ export async function readVectorPdf(
 
     const { fnArray, argsArray } = await page.getOperatorList();
     const stack: Matrix[] = [];
+    // Render mode 3 paints nothing; its text is searchable but not part of the drawing.
+    const modeStack: number[] = [];
+    let textMode = 0;
+    const hiddenTexts = new Map<string, number>();
     let ctm = IDENTITY;
     let strokes = 0;
     fnArray.forEach((fn, index) => {
       const args = argsArray[index];
-      if (fn === OPS.save) stack.push(ctm);
-      else if (fn === OPS.restore) ctm = stack.pop() ?? IDENTITY;
-      else if (fn === OPS.transform) ctm = multiply(ctm, args as Matrix);
+      if (fn === OPS.save) {
+        stack.push(ctm);
+        modeStack.push(textMode);
+      } else if (fn === OPS.restore) {
+        ctm = stack.pop() ?? IDENTITY;
+        textMode = modeStack.pop() ?? 0;
+      } else if (fn === OPS.setTextRenderingMode) textMode = Number(args);
+      else if (textMode === INVISIBLE_TEXT && SHOW_TEXT_OPS.has(fn)) {
+        const shown = glyphText(args);
+        hiddenTexts.set(shown, (hiddenTexts.get(shown) ?? 0) + 1);
+      } else if (fn === OPS.transform) ctm = multiply(ctm, args as Matrix);
       else if (fn === OPS.paintFormXObjectBegin) {
         stack.push(ctm);
         if (args[0]) ctm = multiply(ctm, Array.from(args[0]) as Matrix);
@@ -156,6 +187,11 @@ export async function readVectorPdf(
       if (!("str" in item)) continue;
       const value = item.str.trim();
       if (!value) continue;
+      const hidden = hiddenTexts.get(value) ?? 0;
+      if (hidden > 0) {
+        hiddenTexts.set(value, hidden - 1);
+        continue;
+      }
       const [, , c, d, e, f] = item.transform as Matrix;
       const [x, y] = toMm([e, f]);
       plan.texts.push({ x, y, height: Math.hypot(c, d) * PT_TO_MM, value });

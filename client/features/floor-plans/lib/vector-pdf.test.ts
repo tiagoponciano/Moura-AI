@@ -49,4 +49,9 @@ describe("readVectorPdf", () => {
       readVectorPdf(new TextEncoder().encode("not a pdf")),
     ).rejects.toThrow();
   });
+
+  it("leaves out invisible text, which a CAD export keeps beside the outlines of the same lettering", async () => {
+    const plan = (await readVectorPdf(fixture("vector-plan-hidden-text.pdf")))!;
+    expect(plan.texts.map((text) => text.value)).toEqual(["SALA 01"]);
+  });
 });

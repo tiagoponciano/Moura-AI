@@ -30,14 +30,15 @@ describe("readVectorPdf", () => {
     expect(top / PT_TO_MM).toBeCloseTo(842 - 100, 6);
   });
 
-  it("reads the texts with their position and height", async () => {
+  it("reads the texts with their position, height and width", async () => {
     const plan = (await readVectorPdf(fixture("vector-plan.pdf")))!;
     expect(plan.texts).toHaveLength(1);
     const [text] = plan.texts;
     expect(text.value).toBe("SALA 01");
     expect(text.x).toBeCloseTo(42.33, 2);
     expect(text.y).toBeCloseTo(268.82, 2);
-    expect(text.height).toBeCloseTo(4.23, 2);
+    expect(text.height).toBeCloseTo(3.05, 2); // capital height: 12 pt x 0.72
+    expect(text.width).toBeCloseTo(16.7, 0); // its width on the page
   });
 
   it("does not take a page with few strokes for a CAD export", async () => {

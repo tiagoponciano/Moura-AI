@@ -3,6 +3,7 @@ import type { Plan } from "./plan-geometry";
 export const LINE_LAYER = "LINHAS";
 export const TEXT_LAYER = "TEXTO";
 const MIN_TEXT_HEIGHT = 0.5;
+const FIT = 5;
 
 /** A number as DXF writes it: no exponent, at most six decimals. */
 const num = (value: number) => String(Number(value.toFixed(6)));
@@ -81,6 +82,15 @@ export function planToDxf(plan: Plan): string {
       [30, 0],
       [40, num(Math.max(text.height, MIN_TEXT_HEIGHT))],
       [1, dxfText(text.value)],
+      // Fit (72 = 5) keeps the height and stretches the letters to the second point.
+      ...(text.width
+        ? [
+            [72, FIT],
+            [11, num(text.x + text.width)],
+            [21, num(text.y)],
+            [31, 0],
+          ]
+        : []),
     ),
   );
   const entities = [

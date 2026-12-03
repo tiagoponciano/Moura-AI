@@ -1,5 +1,5 @@
 import { getDocumentProxy, getResolvedPDFJS } from "unpdf";
-import { type Plan, PT_TO_MM } from "./plan-geometry";
+import { CAP_HEIGHT_RATIO, type Plan, PT_TO_MM } from "./plan-geometry";
 
 const BEZIER_STEPS = 6;
 /** A page with fewer strokes than this is a scan or a photo inside a PDF. */
@@ -192,9 +192,16 @@ export async function readVectorPdf(
         hiddenTexts.set(value, hidden - 1);
         continue;
       }
-      const [, , c, d, e, f] = item.transform as Matrix;
+      const [a, b, c, d, e, f] = item.transform as Matrix;
       const [x, y] = toMm([e, f]);
-      plan.texts.push({ x, y, height: Math.hypot(c, d) * PT_TO_MM, value });
+      const horizontal = a > 0 && Math.abs(b) < 1e-6;
+      plan.texts.push({
+        x,
+        y,
+        height: Math.hypot(c, d) * CAP_HEIGHT_RATIO * PT_TO_MM,
+        value,
+        ...(horizontal ? { width: item.width * PT_TO_MM } : {}),
+      });
     }
     return plan;
   } finally {

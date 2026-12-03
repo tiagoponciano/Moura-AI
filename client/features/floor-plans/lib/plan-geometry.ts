@@ -2,7 +2,17 @@
 export const PT_TO_MM = 25.4 / 72;
 
 export type PlanLine = { x1: number; y1: number; x2: number; y2: number };
-export type PlanText = { x: number; y: number; height: number; value: string };
+/** `width` is what a horizontal lettering takes on the page; the DXF stretches the text to it. */
+export type PlanText = {
+  x: number;
+  y: number;
+  height: number;
+  value: string;
+  width?: number;
+};
+
+/** A CAD text's height is its capital letters' height, about this share of a font's size. */
+export const CAP_HEIGHT_RATIO = 0.72;
 
 /** What a plan holds once read: lines and texts in millimeters on paper, y up. */
 export type Plan = {
@@ -28,6 +38,7 @@ export function scalePlan(plan: Plan, factor: number): Plan {
       x: text.x * factor,
       y: text.y * factor,
       height: text.height * factor,
+      ...(text.width === undefined ? {} : { width: text.width * factor }),
     })),
   };
 }

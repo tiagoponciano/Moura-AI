@@ -46,6 +46,7 @@ All routes except `/health` need `Authorization: Bearer $DWG_SERVICE_TOKEN`; `40
 - Every wall shows twice in the result → a drawn wall has two parallel edges and both are traced → expected; merging them into one center line is not done.
 - A photo gives few lines → the stroke is thin or faint and the binarization drops it → check `X-Warnings`; a scan at 200 dpi or more works best.
 - `dwg: false` in `/health` → the image has no `dxf2dwg` (an old image, or the LibreDWG stage of the Dockerfile was changed) → rebuild with `docker compose build dwg`; meanwhile use DXF, which AutoCAD and others open.
+- A large vector plan answers 504 for DWG while DXF works → `dxf2dwg` is single threaded and takes about 40 s locally for 32,000 lines (more on Cloud Run) → the chain allows minutes: `dxf2dwg` 240 s (`DWG_TIMEOUT_SECONDS`), Cloud Run `--timeout 300`, the app's `convert` route `maxDuration` 300 and its request 290 s. A lower limit anywhere in the chain brings the 504 back; Vercel's plan has to allow 300 s.
 - The image build takes several minutes → it compiles LibreDWG from its release (Debian 13 has no package with `dxf2dwg`); later builds reuse the cache unless the Dockerfile changes.
 
 ## Setup

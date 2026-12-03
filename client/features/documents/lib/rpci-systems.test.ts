@@ -47,6 +47,20 @@ describe("the RPCI systems table (IN 1, Annex C)", () => {
   });
 });
 
+describe("the RPCI table layout", () => {
+  it("keeps each mark inside its cell: no negative indent, which the PDF clips out of sight", () => {
+    const xml = new PizZip(template).file("word/document.xml")!.asText();
+    const cells = (xml.match(/<w:p[ >][\s\S]*?<\/w:p>/g) ?? []).filter((p) =>
+      /\{\{field_0(29|3\d|4[0-4])\}\}/.test(p.replace(/<[^>]+>/g, "")),
+    );
+    expect(cells).toHaveLength(16);
+    for (const cell of cells) {
+      expect(cell).not.toMatch(/<w:ind [^>]*w:left="-/);
+      expect(cell).toContain('<w:jc w:val="center"/>');
+    }
+  });
+});
+
 describe("the RPCI conversation", () => {
   const guide = JSON.parse(
     readFileSync(join(CBMSC, "in-1-anexo-c.guide.json"), "utf8"),
